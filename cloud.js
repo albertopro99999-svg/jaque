@@ -103,8 +103,26 @@
   function guard(fn){return async()=>{try{await fn()}catch(e){status(e.message||'Ocurrió un error. Revisa la configuración de Supabase.')}}}
   $('jcRegister').addEventListener('click',guard(register));$('jcLogin').addEventListener('click',guard(login));
   $('jcLogout').addEventListener('click',guard(logout));$('jcSave').addEventListener('click',guard(saveName));$('jcAddFriend').addEventListener('click',guard(addFriend));
+  let resolveCloudReady;
+  const cloudReady = new Promise(resolve => { resolveCloudReady = resolve; });
+  // Expose only a narrow, token-safe bridge for the chess client.
+  // Supabase JS attaches the current user's session automatically to function calls.
+  window.JaqueCloud = Object.freeze({
+    ready: cloudReady,
+    getCurrentUser(){
+      return user ? { id: user.id, username: profile?.username || getLocal().name || 'Jugador' } : null;
+    },
+    async submitMatchAction(action){
+      await cloudReady;
+      if(!sb) throw new Error('JAQUE Cloud no está disponible.');
+      if(!user) throw new Error('Inicia sesión para jugar clasificatorias.');
+      const {data,error}=await sb.functions.invoke('submit-match',{body:action});
+      if(error) throw error;
+      return data;
+    }
+  });
   async function init(){
-    if(!configured){showAccount();return;}
+    if(!configured){showAccount();resolveCloudReady();return;}
     try{
       if(!window.supabase){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}
       sb=window.supabase.createClient(cfg.url,cfg.anonKey);
@@ -113,6 +131,7 @@
       showAccount();
       sb.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;if(user){profile=await ensureProfile(getLocal().name);showAccount();}else{profile=null;showAccount();}});
     }catch(e){status(e.message||'No se pudo iniciar JAQUE Cloud.');}
+    finally{resolveCloudReady();}
   }
   init();
 })();
