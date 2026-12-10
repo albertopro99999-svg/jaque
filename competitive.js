@@ -48,6 +48,7 @@
   function saveProfile() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch {}
     render();
+    window.dispatchEvent(new CustomEvent('jaque:profile-updated', { detail: { ...profile } }));
   }
 
   function render() {
@@ -95,6 +96,7 @@
   }
 
   function playerData() { return { name: profile.name, elo: profile.elo }; }
+  function cloudProfile() { return { ...profile }; }
 
   function recordResult(winnerColor, opponentRating, opponentName) {
     const score = winnerColor === null ? 0.5 : winnerColor === window.JaqueOnline.getHumanColor() ? 1 : 0;
@@ -159,7 +161,7 @@
     } catch {}
   });
 
-  window.JaqueCompetitive = { playerData, recordResult, render };
+  window.JaqueCompetitive = { playerData, cloudProfile, recordResult, render };
   render();
   Promise.all(ranks.map(async rank => {
     try {
