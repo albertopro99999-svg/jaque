@@ -1,10 +1,9 @@
 /*
  * Configuración de JAQUE Cloud (Supabase).
- * Completa estos dos valores con Project URL y anon/public key.
- * La clave anon es pública por diseño: la seguridad depende de RLS en supabase/schema.sql.
- * NUNCA pegues aquí la service_role key.
+ * La publishable key es pública por diseño; la seguridad depende de RLS.
+ * NUNCA coloques aquí una secret key o service_role key.
  */
 window.JAQUE_SUPABASE_CONFIG = {
-  url: "https://TU-PROYECTO.supabase.co",
-  anonKey: "TU_ANON_KEY"
+  url: "https://ydiuixdkbjgbohbfalkr.supabase.co",
+  anonKey: "sb_publishable_ud1GMsDQWKJg4od_U7jNyg_xGu0AFwJ"
 };
