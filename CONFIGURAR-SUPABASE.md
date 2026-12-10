@@ -30,3 +30,8 @@ La integración está preparada para Supabase. Para activar cuentas, ranking glo
 - Motor de ajedrez Stockfish y análisis de posiciones.
 
 La clasificación actual de partidas aún se calcula en el cliente y no debe considerarse un ranking anti-trampas hasta implementar validación de servidor.
+
+
+## Migración de seguridad adicional
+
+Después de ejecutar `supabase/migrations/20261210_secure_profiles.sql`, ejecuta también `supabase/migrations/20261210_lock_match_writes.sql` en **Supabase → SQL Editor**. Esta migración impide que el navegador cree o modifique registros del historial de partidas. El historial de resultados verificados permanecerá desactivado hasta que exista una función de servidor confiable.
