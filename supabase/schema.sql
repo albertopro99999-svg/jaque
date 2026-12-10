@@ -66,7 +66,9 @@ order by elo desc, wins desc;
 
 grant usage on schema public to anon, authenticated;
 grant select on public.profiles to anon, authenticated;
-grant insert, update on public.profiles to authenticated;
+revoke insert, update on public.profiles from authenticated;
+grant insert (id, username) on public.profiles to authenticated;
+grant update (username) on public.profiles to authenticated;
 grant select, insert, update on public.friend_requests to authenticated;
 grant select, insert on public.matches to authenticated;
 grant select on public.leaderboard to anon, authenticated;
