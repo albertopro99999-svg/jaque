@@ -51,16 +51,8 @@
     const {data:existing,error:readErr}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
     if(readErr)throw readErr;
     if(existing){profile=existing;return existing;}
-    const {data,error}=await sb.from('profiles').insert({id:user.id,username:wanted,elo:local.elo||1000}).select().single();
+    const {data,error}=await sb.from('profiles').insert({id:user.id,username:wanted}).select().single();
     if(error)throw error;profile=data;return data;
-  }
-  async function syncProfile(){
-    if(!user||!profile)return;
-    const p=window.JaqueCompetitive?.cloudProfile?.();
-    if(!p)return;
-    const patch={username:profile.username,elo:p.elo,jaqwinn:p.jaqwinn,wins:p.wins,draws:p.draws,losses:p.losses,updated_at:new Date().toISOString()};
-    const {data,error}=await sb.from('profiles').update(patch).eq('id',user.id).select().single();
-    if(error)throw error;profile=data;showAccount();
   }
   async function loadLeaderboard(){
     const box=$('jcLeaderboard');box.innerHTML='<span class="jc-muted">Actualizando…</span>';
@@ -88,7 +80,7 @@
   }
   async function login(){
     const {data,error}=await sb.auth.signInWithPassword({email:$('jcEmail').value.trim(),password:$('jcPassword').value});
-    if(error)throw error;user=data.user;profile=await ensureProfile(getLocal().name);showAccount();await syncProfile();status('Sesión iniciada. Progreso sincronizado.');
+    if(error)throw error;user=data.user;profile=await ensureProfile(getLocal().name);showAccount();status('Sesión iniciada. Tu perfil de cuenta está conectado.');
   }
   async function logout(){await sb.auth.signOut();user=null;profile=null;showAccount();status('Sesión cerrada.');}
   async function saveName(){
@@ -111,14 +103,13 @@
   function guard(fn){return async()=>{try{await fn()}catch(e){status(e.message||'Ocurrió un error. Revisa la configuración de Supabase.')}}}
   $('jcRegister').addEventListener('click',guard(register));$('jcLogin').addEventListener('click',guard(login));
   $('jcLogout').addEventListener('click',guard(logout));$('jcSave').addEventListener('click',guard(saveName));$('jcAddFriend').addEventListener('click',guard(addFriend));
-  window.addEventListener('jaque:profile-updated',guard(syncProfile));
   async function init(){
     if(!configured){showAccount();return;}
     try{
       if(!window.supabase){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}
       sb=window.supabase.createClient(cfg.url,cfg.anonKey);
       const {data}=await sb.auth.getSession();user=data.session?.user||null;
-      if(user){profile=await ensureProfile(getLocal().name);await syncProfile();}
+      if(user){profile=await ensureProfile(getLocal().name);}
       showAccount();
       sb.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;if(user){profile=await ensureProfile(getLocal().name);showAccount();}else{profile=null;showAccount();}});
     }catch(e){status(e.message||'No se pudo iniciar JAQUE Cloud.');}
